@@ -69,7 +69,8 @@ def one_run(row):
         # if the run died while the curve was still climbing, Vmax is only a lower bound
         rd, v = curve['roof_drift'], curve['base_shear']
         k = np.searchsorted(rd, rd[-1] - 0.0025)
-        out['vmax_lower_bound'] = bool(curve['status'] == 'nonconverged' and v[-1] >= v[k])
+        out['vmax_lower_bound'] = bool(curve['status'] == 'nonconverged'
+                                       and v[-1] >= 0.995 * v.max() and v[-1] >= v[k])
     except Exception as exc:
         out['status'] = 'exception'
         out['error'] = f'{type(exc).__name__}: {exc}'

@@ -1,0 +1,50 @@
+1. Portal frame lateral stiffness (Chopra, Dynamics of Structures, ch. 1)
+     rho   OpenSees kN/m    formula kN/m   diff %
+       0         13994.2         13994.2  -0.0001
+   0.125         25443.9         25443.9  -0.0001
+     0.5         39183.6         39183.7  -0.0003
+       1         45480.9         45481.0  -0.0003
+       4         52747.1         52747.3  -0.0004
+   1e+04         55975.1         55975.3  -0.0004
+worst difference 3.91e-04 %
+
+2. Elastic 3-storey 3-bay frame, gross concrete sections, lumped horizontal mass
+ mode   OpenSees s  numpy DSM s   diff %
+    1       0.4553       0.4553  -0.0000
+    2       0.1405       0.1405  -0.0000
+    3       0.0803       0.0803  -0.0000
+for context, ASCE 7-22 approximate period Ta = Ct hn^x = 0.387 s (RC moment frame)
+
+3. Fibre sections against hand calcs
+column 0.50 m square, rho 0.020, P = 0.05 Ag fc
+  initial EI: OpenSees 174,282   transformed section Ec*Itr 170,650 kN m2   diff 2.13 %
+beam 0.30 x 0.60 m, bottom As 990 mm2, top As 1650 mm2
+  first-yield curvature: OpenSees 0.00524  hand 0.00528 1/m   diff -0.63 %
+  first-yield moment:    OpenSees 217.4  hand 225.7 kN m   diff -3.69 %
+  extreme fibre concrete stress at yield (linear estimate) = 0.52 fc
+
+4. Nonlinear fibre model, base case
+  gravity converged: True; sum of vertical reactions 2100.0 kN vs applied 2100.0 kN (diff -0.0000 %)
+  periods after gravity (tangent stiffness): 0.5782, 0.1672, 0.0878 s
+  T1 nonlinear / T1 elastic gross = 1.270
+  pushover status: reached_target, fallback steps 0
+    vmax_kN: 951.4
+    vmax_over_W: 0.4531
+    drift_at_vmax: 0.02523
+    drift_yield: 0.007733
+    initial_stiffness_kN_per_drift: 1.768e+05
+    drift_ult: 0.05085
+    drift_ult_censored: True
+    max_roof_drift_reached: 0.05085
+    max_idr_at_2pct: 0.02353
+    critical_storey_at_2pct: 2
+
+5. Plastic mechanism (upper bound) vs pushover peak
+  beam Mn- = 377 kN m, Mn+ = 234 kN m (ACI stress block)
+  sum of column Mp per storey (fibre section, gravity axial): storey 1: 2356, storey 2: 2255, storey 3: 2154 kN m
+  beam-sway mechanism V = 971 kN
+  storey 1 column-sway mechanism V = 1346 kN
+  storey 2 column-sway mechanism V = 1556 kN
+  storey 3 column-sway mechanism V = 2538 kN
+  lowest mechanism 971 kN, pushover peak 951 kN, ratio 0.980
+
