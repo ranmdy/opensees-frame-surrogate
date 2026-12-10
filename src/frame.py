@@ -65,6 +65,18 @@ def rect_section(tag, depth, width, top_steel, bot_steel, mid_steel=0.0):
         ops.layer('straight', 3, 2, mid_steel / 2, 0.0, zc, 0.0, -zc)
 
 
+def beam_gravity_dcr(p):
+    # hogging moment wL^2/12 over the beam's hogging capacity (ACI stress block,
+    # compression steel ignored). Above 1 the beams yield under gravity alone.
+    b = BEAM_WIDTH
+    d = p['beam_depth'] - COVER
+    as_top = BEAM_TOP_RATIO * b * d
+    fy = p['fy'] * 1000
+    a = as_top * fy / (0.85 * p['fc'] * 1000 * b)
+    mn = as_top * fy * (d - a / 2)
+    return p['floor_load'] * p['bay_width'] ** 2 / 12 / mn
+
+
 def build_frame(p):
     """p is a dict with storey_height, bay_width, col_depth, beam_depth,
     fc, fy, col_rho, floor_load (kN/m on every beam, roof included)."""
@@ -98,18 +110,19 @@ def build_frame(p):
     ops.beamIntegration('Lobatto', 1, 1, 5)
     ops.beamIntegration('Lobatto', 2, 2, 5)
 
+    # default is 10 local iterations, which was not enough for some beams (errors.md)
     columns, beams = [], []
     tag = 1
     for floor in range(N_STOREYS):
         for line in range(N_BAYS + 1):
             ops.element('forceBeamColumn', tag, node_tag(floor, line),
-                        node_tag(floor + 1, line), 1, 1)
+                        node_tag(floor + 1, line), 1, 1, '-iter', 50, 1e-10)
             columns.append(tag)
             tag += 1
     for floor in range(1, N_STOREYS + 1):
         for bay in range(N_BAYS):
             ops.element('forceBeamColumn', tag, node_tag(floor, bay),
-                        node_tag(floor, bay + 1), 2, 2)
+                        node_tag(floor, bay + 1), 2, 2, '-iter', 50, 1e-10)
             beams.append(tag)
             tag += 1
 
@@ -209,7 +222,7 @@ def _try_step(control_node, step):
 
 
 
-def run_pushover(p, info, target_drift=0.04, step_drift=0.0002, stop_ratio=0.8):
+def run_pushover(p, info, target_drift=0.05, step_drift=0.0002, stop_ratio=0.5):
     """Displacement-controlled pushover with an inverted triangle load
     (F_i proportional to m_i z_i). Stops at the target roof drift, when base
     shear has dropped to stop_ratio * peak, or when every solver fallback fails."""

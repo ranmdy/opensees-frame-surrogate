@@ -307,12 +307,77 @@ def check_nonlinear(t_elastic):
     return curve
 
 
+# 5. plastic mechanism estimate of the base shear capacity
+
+def beam_mn(as_tension, b, d, fc, fy):
+    # ACI rectangular stress block, compression steel ignored
+    a = as_tension * fy / (0.85 * fc * b)
+    return as_tension * fy * (d - a / 2)
+
+
+def column_mp(axial):
+    bc = BASE['col_depth']
+    as_tot = BASE['col_rho'] * bc * bc
+
+    def builder():
+        frame.rect_section(1, bc, bc, 3 / 8 * as_tot, 3 / 8 * as_tot, 2 / 8 * as_tot)
+
+    _, m, _ = moment_curvature(builder, axial, 0.08, n=400)
+    return m.max()
+
+
+def check_mechanism(vmax_pushover):
+    say('5. Plastic mechanism (upper bound) vs pushover peak')
+    fc, fy = BASE['fc'] * 1000, BASE['fy'] * 1000
+    h, L, w = BASE['storey_height'], BASE['bay_width'], BASE['floor_load']
+    b, d = frame.BEAM_WIDTH, BASE['beam_depth'] - frame.COVER
+    m_neg = beam_mn(frame.BEAM_TOP_RATIO * b * d, b, d, fc, fy)
+    m_pos = beam_mn(frame.BEAM_BOT_RATIO * b * d, b, d, fc, fy)
+    say(f'  beam Mn- = {m_neg:.0f} kN m, Mn+ = {m_pos:.0f} kN m (ACI stress block)')
+
+    col_w = frame.CONCRETE_UNIT_WEIGHT * BASE['col_depth'] ** 2 * h
+
+    def axial(storey, interior):
+        # gravity axial force at the bottom of columns in this storey (1 = ground)
+        floors_above = N_STOREYS - storey + 1
+        trib = L if interior else L / 2
+        return floors_above * (w * trib + col_w)
+
+    weights = []
+    for floor in range(1, N_STOREYS + 1):
+        share = 0.5 if floor == N_STOREYS else 1.0
+        weights.append(w * L * N_BAYS + (N_BAYS + 1) * col_w * share)
+    z = np.array([h * (i + 1) for i in range(N_STOREYS)])
+    wz = np.array(weights) * z
+    f_shape = wz / wz.sum()
+
+    mp = {}
+    for s in range(1, N_STOREYS + 1):
+        mp[s] = 2 * column_mp(axial(s, False)) + (N_BAYS - 1) * column_mp(axial(s, True))
+    say('  sum of column Mp per storey (fibre section, gravity axial): '
+        + ', '.join(f'storey {s}: {v:.0f}' for s, v in mp.items()) + ' kN m')
+
+    # beam sway: hinges at every beam end plus column bases
+    internal = N_STOREYS * N_BAYS * (m_neg + m_pos) + mp[1]
+    v_beam = internal / (f_shape * z).sum()
+    say(f'  beam-sway mechanism V = {v_beam:.0f} kN')
+    v_storey = {}
+    for s in range(1, N_STOREYS + 1):
+        v_storey[s] = 2 * mp[s] / (h * f_shape[s - 1:].sum())
+        say(f'  storey {s} column-sway mechanism V = {v_storey[s]:.0f} kN')
+    v_min = min([v_beam] + list(v_storey.values()))
+    say(f'  lowest mechanism {v_min:.0f} kN, pushover peak {vmax_pushover:.0f} kN,'
+        f' ratio {vmax_pushover / v_min:.3f}')
+    say()
+
+
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
     check_portal()
     t_el, _ = check_elastic_frame()
     check_sections()
     curve = check_nonlinear(t_el)
+    check_mechanism(curve["base_shear"].max())
     (root / 'notes' / 'verification_output.txt').write_text('\n'.join(report) + '\n')
 
     import matplotlib
