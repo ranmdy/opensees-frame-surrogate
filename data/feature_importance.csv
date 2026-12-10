@@ -1,0 +1,65 @@
+target,model,feature,importance
+T1_s,gradient boosting,storey_height,0.3849
+T1_s,gradient boosting,bay_width,0.3354
+T1_s,gradient boosting,col_depth,0.2944
+T1_s,gradient boosting,beam_depth,0.2320
+T1_s,gradient boosting,fc,-0.0014
+T1_s,gradient boosting,fy,-0.0031
+T1_s,gradient boosting,col_rho,0.0156
+T1_s,gradient boosting,floor_load,0.1871
+T1_s,GP,storey_height,0.3350
+T1_s,GP,bay_width,0.4118
+T1_s,GP,col_depth,0.3651
+T1_s,GP,beam_depth,0.4011
+T1_s,GP,fc,0.0081
+T1_s,GP,fy,-0.0000
+T1_s,GP,col_rho,0.0097
+T1_s,GP,floor_load,0.2134
+vmax_over_W,gradient boosting,storey_height,0.1621
+vmax_over_W,gradient boosting,bay_width,0.2116
+vmax_over_W,gradient boosting,col_depth,0.4040
+vmax_over_W,gradient boosting,beam_depth,0.2866
+vmax_over_W,gradient boosting,fc,-0.0056
+vmax_over_W,gradient boosting,fy,0.0060
+vmax_over_W,gradient boosting,col_rho,0.1120
+vmax_over_W,gradient boosting,floor_load,0.5055
+vmax_over_W,GP,storey_height,0.2339
+vmax_over_W,GP,bay_width,0.3521
+vmax_over_W,GP,col_depth,0.5612
+vmax_over_W,GP,beam_depth,0.4497
+vmax_over_W,GP,fc,0.0064
+vmax_over_W,GP,fy,0.0279
+vmax_over_W,GP,col_rho,0.1750
+vmax_over_W,GP,floor_load,0.5795
+drift_yield,gradient boosting,storey_height,0.0686
+drift_yield,gradient boosting,bay_width,0.2117
+drift_yield,gradient boosting,col_depth,0.0744
+drift_yield,gradient boosting,beam_depth,1.2524
+drift_yield,gradient boosting,fc,-0.0044
+drift_yield,gradient boosting,fy,0.1228
+drift_yield,gradient boosting,col_rho,0.3424
+drift_yield,gradient boosting,floor_load,0.0118
+drift_yield,GP,storey_height,0.1791
+drift_yield,GP,bay_width,0.7270
+drift_yield,GP,col_depth,0.2826
+drift_yield,GP,beam_depth,1.7670
+drift_yield,GP,fc,0.0022
+drift_yield,GP,fy,0.1396
+drift_yield,GP,col_rho,0.5504
+drift_yield,GP,floor_load,0.0521
+max_idr_at_2pct,gradient boosting,storey_height,0.0062
+max_idr_at_2pct,gradient boosting,bay_width,-0.0223
+max_idr_at_2pct,gradient boosting,col_depth,0.9754
+max_idr_at_2pct,gradient boosting,beam_depth,0.7263
+max_idr_at_2pct,gradient boosting,fc,-0.0045
+max_idr_at_2pct,gradient boosting,fy,-0.0159
+max_idr_at_2pct,gradient boosting,col_rho,0.1525
+max_idr_at_2pct,gradient boosting,floor_load,0.0040
+max_idr_at_2pct,GP,storey_height,0.0205
+max_idr_at_2pct,GP,bay_width,0.0328
+max_idr_at_2pct,GP,col_depth,1.9231
+max_idr_at_2pct,GP,beam_depth,1.1240
+max_idr_at_2pct,GP,fc,-0.0009
+max_idr_at_2pct,GP,fy,0.0003
+max_idr_at_2pct,GP,col_rho,0.6341
+max_idr_at_2pct,GP,floor_load,0.0058
