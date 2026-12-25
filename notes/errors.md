@@ -55,3 +55,17 @@ Still open: I could try displacement-based elements for the beams or a small ten
 ## 2026-12-10, batch process killed partway through
 
 Reran the batch after adding the flags and the shell came back with exit code 144 and no summary. I'd chained the batch with other commands in one foreground call and it got killed partway through, not by anything in OpenSees. Reran it as a background job and it finished. The LHS seed is fixed and OpenSees is deterministic, so the rerun gives the same 200 samples.
+
+## 2026-12-25, final read-through of the README and notes
+
+Went back through the README against the code and the CSV, and checked every reference against its journal record (Spacone et al., Mander et al., Popovics, McKenna, Zhu et al., Sun et al. all exist with the volume and pages I gave; the three code and standards references I couldn't open are cited from memory and noted as such where it matters). Things I found and fixed:
+
+- The README said the over-3% drift frames were soft storeys "where the first-storey columns hinge top and bottom". I never plotted hinge locations. What the data shows is that in all 24 of those frames the critical storey is storey 1. Reworded to say that, and that the soft-storey reading is an inference. Likewise "11 of 12 strength-drop runs were first-storey mechanisms" is now "had storey 1 as the critical storey".
+- "Only a handful of the 40 test frames are soft-storey ones" is 3 of 40 (21 in training). Put the number in.
+- The fibre column EI gap after correcting for n versus (n - 1) was written as "under 0.5%". It is 0.3%.
+- The portal frame formula was credited to "Chopra chapter 1" as if I'd checked the page. I haven't got the book here. Said so, wrote out the rho definition I used, and added the two limits you can check by hand (6 EIc/h^3 and 24 EIc/h^3). The comparison with OpenSees is the real check anyway, it agrees to 0.0004%.
+- The explanation for the curves ending at 5.0 to 5.5% (beams lengthening, so mean roof drift runs ahead of the control node) was stated as fact. I didn't test it, so it now says "I think". The range itself, 4.9995% to 5.53% for runs that reached the target, is right.
+- Sun, Burton and Huang (2021) was in the reference list but not cited anywhere in the text. Added a sentence in the intro.
+- Added the licence line, a status and next steps section, and requirements.txt and LICENSE to the file list.
+
+Nothing in the numbers changed: no reruns this round, and the metrics, data and figures are the ones from the 2026-12-10 batch. Still open: the six non-converged runs, the hinge locations, and resampling with span-to-depth ratio, all listed in the README.
